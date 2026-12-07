@@ -34,7 +34,7 @@ select {
     border: 2px solid white;
     padding: 2px 5px;
 }
-input[type="number"] {
+input[type="number"], input[type="text"] {
     border: none;
     border-bottom: 2px solid white;
     color: white;
@@ -43,7 +43,7 @@ input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;
 }
-input[type="number"]:focus {
+input[type="number"]:focus, input[type="text"]:focus {
     outline: none;
 }
 .container {
@@ -82,7 +82,8 @@ input[type="number"]:focus {
 }
 .diceInfo p {
     text-align: right;
-    font-size: 20px;
+    height: 30px;
+    font-size: 12px;
 }
 .panel {
     width: 90%;
@@ -126,14 +127,16 @@ input[type="number"]:focus {
     margin: 0;
     font-size: 20px;
 }
-.square {
-    
+.dieFace p {
+    font-size: 12px;
+    text-align: center;
 }
-.triangle {
-    
-}
-.hexagon {
-
+.dieFace input[type="number"] {
+    display: block;
+    width: 100px;
+    margin: 20px auto;
+    font-size: 48px;
+    text-align: center;
 }
 #rollResults {
     display: grid;
@@ -191,6 +194,13 @@ input[type="number"]:focus {
     border: 3px solid rgb(176, 110, 17);
     border-radius: 0;
 }
+#editOptions button, select {
+    margin: 0 7px;
+}
+#mainEdit  {
+    display: grid;
+    grid-template-columns: auto auto auto auto;
+}
 #rankingPanel {
     display: block;
 }
@@ -199,4 +209,33 @@ input[type="number"]:focus {
 }
 #editPanel {
     display: none;
+}
+#modalContainer {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+.modalContent {
+    background-color: rgb(0, 0, 11);
+    border: 2px solid white;
+    margin: 15% auto;
+    padding: 20px;
+    width: 60%;
+    text-align: center;
+}
+#renameModal input[type="text"] {
+    text-align: center;
+    display: block;
+    width: 400px;
+    margin: 50px auto;
+    font-size: 28px;
+}
+#renameModal button {
+    font-size: 18px;
 }

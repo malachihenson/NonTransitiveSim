@@ -19,7 +19,6 @@
                     <div id="diceContent">
                     </div>
                     <div id="diceButtons">
-                        <button>Edit</button>
                         <button onclick="createDie(false);">Add</button>
                     </div>
                 </div>
@@ -94,18 +93,27 @@
                 </div>
                 <div id="editorPanel" class="panel">
                     <div id="editOptions">
-                        <select>
-                            <option>D4 (tetrahedron)</option>
-                            <option>D6 (cube)</option>
-                            <option>D8 (octahedron)</option>
-                            <option>D12 (dodecahedron)</option>
-                            <option>D20 (icosahedron)</option>
+                        <select id="editTypeSelect">
+                            <option value="0">D4 (tetrahedron)</option>
+                            <option value="1">D6 (cube)</option>
+                            <option value="2">D8 (octahedron)</option>
+                            <option value="3">D12 (dodecahedron)</option>
+                            <option value="4">D20 (icosahedron)</option>
                         </select>
+                        <button onclick="deleteDie();">Delete</button>
+                        <button onclick="openRename();">Rename</button>
                     </div>
                     <div id="mainEdit">
-                        
                     </div>
                 </div>
+            </div>
+        </div>
+        <div id="modalContainer">
+            <div id="renameModal" class="modalContent">
+                <h1>Rename Die</h1>
+                <input type="text" id="renameInput">
+                <button onclick="closeModal(0);">Cancel</button>
+                <button onclick="submitName();">Submit</button>
             </div>
         </div>
     </body>
@@ -119,8 +127,14 @@
         var editorPanel = document.getElementById("editorPanel");
         var rankingNumbers = document.getElementById("rankingNumbers");
         var diceContentText = document.getElementById("diceContent");
+        var editTypeSelect = document.getElementById("editTypeSelect");
+        var modalContainer = document.getElementById("modalContainer");
+        var modals = document.getElementsByClassName("modalContent");
+        var renameInput = document.getElementById("renameInput");
+        var mainEdit = document.getElementById("mainEdit");
         //other variables
         var selected = -1;
+        var currentPanel = 0;
         //eventually pull these from localStorage
         var numDice = 0;
         var diceNames = [];
@@ -128,7 +142,20 @@
         var diceTypes = [];
         var diceContent = [];
         var diceElements = [];
+        var diceSizes = [4, 6, 8, 12, 20];
+        var faceElements = [];
+        var faceInputs = [];
+        var rollElements = [];
         //init function calls
+        modalContainer.style.display = "none";
+        for(i=0; i<modals.length; i++) {
+            modals[i].style.display = "none";
+        }
+        editTypeSelect.addEventListener("input", function(e) {
+            diceTypes[selected] = parseInt(editTypeSelect.value);
+            updateDiePanel();
+            updateEditor();
+        });
         select(0);
         if(numDice == 0) {
             createDie(true);
@@ -141,19 +168,27 @@
             rankingPanel.style.display = "none";
             rollsPanel.style.display = "none";
             editorPanel.style.display = "none";
+            if(selected > -1) {
+                deselectDie();
+            }
             switch(num) {
                 case 0:
                     rankingText.classList.add("selected");
                     rankingPanel.style.display = "block";
+                    currentPanel = 0;
                     updateRanking();
                     break;
                 case 1:
                     rollsText.classList.add("selected");
                     rollsPanel.style.display = "block";
+                    currentPanel = 1;
+                    updateRoll();
                     break;
                 case 2:
                     editText.classList.add("selected");
                     editorPanel.style.display = "block";
+                    currentPanel = 2;
+                    updateEditor();
                     break;
             }
         }
@@ -170,13 +205,54 @@
         function updateRanking() {
 
         }
-        function selectDie(id) {
+        function updateRoll() {
+            for(i=0; i<rollElements.length; i++) {
+                rollElements[i].remove();
+            }
+            rollElements = [];
+            
+        }
+        function updateEditor() {
+            if(selected == -1) {
+                selectDie(0, 1);
+            }
+            editTypeSelect.value = diceTypes[selected].toString();
+            for(i=0; i<faceElements.length; i++) {
+                faceElements[i].remove();
+            }
+            faceElements = [];
+            faceInputs = [];
+            for(i=0; i<diceContent[selected].length; i++) {
+                var newFace = document.createElement("div");
+                mainEdit.appendChild(newFace);
+                newFace.classList.add("dieFace");
+                faceElements.push(newFace);
+                var newLabel = document.createElement("p");
+                newFace.appendChild(newLabel);
+                newLabel.textContent = "Face " + (i+1).toString();
+                var newInput = document.createElement("input");
+                newFace.appendChild(newInput);
+                faceInputs.push(newInput);
+                newInput.setAttribute("type", "number");
+                newInput.setAttribute("oninput", "changeFace(" + i.toString() + ");");
+                newInput.value = diceContent[selected][i];
+            }
+        }
+        function selectDie(id, origin) {
             if(selected > -1) {
                 diceElements[selected].classList.remove("selected");
             }
             diceElements[id].classList.add("selected");
             selected = id;
-            select(2);
+            if(origin == 0 && currentPanel != 2) {
+                select(2);
+            }
+            editTypeSelect.value = diceTypes[selected].toString();
+            updateEditor();
+        }
+        function deselectDie() {
+            diceElements[selected].classList.remove("selected");
+            selected = -1;
         }
         function updateDiePanel() {
             for(i=0; i<diceElements.length; i++) {
@@ -187,7 +263,10 @@
                 var newDie = document.createElement("div");
                 diceContentText.appendChild(newDie);
                 newDie.classList.add("diceLine");
-                newDie.setAttribute("onclick", "selectDie(" + i.toString() + ");");
+                if(selected == i) {
+                    newDie.classList.add("selected");
+                }
+                newDie.setAttribute("onclick", "selectDie(" + i.toString() + ",0);");
                 diceElements.push(newDie);
                 var newName = document.createElement("h3");
                 newDie.appendChild(newName);
@@ -216,16 +295,61 @@
                 }
                 var newContent = document.createElement("p");
                 newInfo.appendChild(newContent);
-                newContent.textContent += "[";
-                for(j=0; j<diceContent[i].length; j++) {
-                    if(j < diceContent[i].length - 1) {
-                        newContent.textContent += diceContent[i][j].toString() + ",";
-                    } else {
-                        newContent.textContent += diceContent[i][j].toString();
+                if(diceContent[i].length < diceSizes[diceTypes[i]]) {
+                    while(diceContent[i].length < diceSizes[diceTypes[i]]) {
+                        diceContent[i].push(diceContent[i][diceContent[i].length - 1] + 1)
+                    }
+                } else if(diceContent[i].length > diceSizes[diceTypes[i]]) {
+                    while(diceContent[i].length > diceSizes[diceTypes[i]]) {
+                        diceContent[i].splice(diceContent[i][diceContent[i].length - 2], 1);
                     }
                 }
+                newContent.textContent += "[";
+                if(diceContent[i].length > 12) {
+                    newContent.textContent += diceContent[i][0].toString() + "," + diceContent[i][1].toString() + ",...," + diceContent[i][diceContent[i].length - 2] + "," + diceContent[i][diceContent[i].length - 1];
+                } else {
+                    for(j=0; j<diceContent[i].length; j++) {
+                        if(j < diceContent[i].length - 1) {
+                            newContent.textContent += diceContent[i][j].toString() + ",";
+                        } else {
+                            newContent.textContent += diceContent[i][j].toString();
+                        }
+                    }
+                } 
                 newContent.textContent += "]";
             }
+        }
+        function deleteDie() {
+            if(diceNames.length > 1) {
+                diceNames.splice(selected, 1);
+                diceTypes.splice(selected, 1);
+                diceContent.splice(selected, 1);
+                updateDiePanel();
+                selected--;
+                selectDie(selected, 0);
+                updateEditor();
+                numDice--;
+            } else {
+                alert("You must have at least one die!");
+            }
+        }
+        function openRename() {
+            modalContainer.style.display = "block";
+            modals[0].style.display = "block";
+            renameInput.value = diceNames[selected];
+        }
+        function submitName() {
+            diceNames[selected] = renameInput.value;
+            closeModal(0);
+            updateDiePanel();
+        }
+        function closeModal(id) {
+            modals[id].style.display = "none";
+            modalContainer.style.display = "none";
+        }
+        function changeFace(id) {
+            diceContent[selected][id] = parseInt(faceInputs[id].value);
+            updateDiePanel();
         }
     </script>
 </html>
