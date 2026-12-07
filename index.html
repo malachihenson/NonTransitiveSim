@@ -62,33 +62,13 @@
                 </div>
                 <div id="rollsPanel" class="panel">
                     <div id="rollOptions">
-                        <button>Roll 1 time</button>
-                        <button>Roll 10 times</button>
-                        <button>Roll 100 times</button>
-                        <button>Roll custom</button>
+                        <button onclick="roll(1);">Roll 1 time</button>
+                        <button onclick="roll(10);">Roll 10 times</button>
+                        <button onclick="roll(100);">Roll 100 times</button>
+                        <button onclick="roll(-1);">Roll custom</button>
                         <input type="number" id="rollNum">
                     </div>
                     <div id="rollResults">
-                        <div class="rollResult">
-                            <h4 class="square">?</h4>
-                            <p>Die1</p>
-                        </div>
-                        <div class="rollResult">
-                            <h4>?</h4>
-                            <p>Die1</p>
-                        </div>
-                        <div class="rollResult">
-                            <h4>?</h4>
-                            <p>Die1</p>
-                        </div>
-                        <div class="rollResult">
-                            <h4>?</h4>
-                            <p>Die1</p>
-                        </div>
-                        <div class="rollResult">
-                            <h4>?</h4>
-                            <p>Die1</p>
-                        </div>
                     </div>
                 </div>
                 <div id="editorPanel" class="panel">
@@ -132,9 +112,12 @@
         var modals = document.getElementsByClassName("modalContent");
         var renameInput = document.getElementById("renameInput");
         var mainEdit = document.getElementById("mainEdit");
+        var rollResults = document.getElementById("rollResults");
+        var rollNum = document.getElementById("rollNum");
         //other variables
         var selected = -1;
         var currentPanel = 0;
+        var highest = 0;
         //eventually pull these from localStorage
         var numDice = 0;
         var diceNames = [];
@@ -146,6 +129,8 @@
         var faceElements = [];
         var faceInputs = [];
         var rollElements = [];
+        var rollNumTexts = [];
+        var rollNums = [];
         //init function calls
         modalContainer.style.display = "none";
         for(i=0; i<modals.length; i++) {
@@ -203,14 +188,57 @@
             }
         }
         function updateRanking() {
-
+            calculateRanking();
         }
         function updateRoll() {
             for(i=0; i<rollElements.length; i++) {
                 rollElements[i].remove();
             }
             rollElements = [];
-            
+            rollNumTexts = [];
+            for(i=0; i<diceNames.length; i++) {
+                var newResult = document.createElement("div");
+                rollResults.appendChild(newResult);
+                rollElements.push(newResult);
+                newResult.classList.add("rollResult");
+                var newText = document.createElement("h4");
+                newResult.appendChild(newText);
+                rollNumTexts.push(newText);
+                newText.textContent = "?";
+                var newName = document.createElement("p");
+                newResult.appendChild(newName);
+                newName.textContent = diceNames[i];
+            }
+        }
+        function roll(times) {
+            rollNums = [];
+            for(i=0; i<diceNames.length; i++) {
+                rollNums.push(0);
+            }
+            if(times != -1) {
+                for(i=0; i<times; i++) {
+                    for(j=0; j<diceNames.length; j++) {
+                        rollNums[j] += diceContent[j][Math.floor(Math.random() * diceContent[j].length)];
+                    }
+                }
+            } else {
+                for(i=0; i<rollNum.value; i++) {
+                    for(j=0; j<diceNames.length; j++) {
+                        rollNums[j] += diceContent[j][Math.floor(Math.random() * diceContent[j].length)];
+                    }
+                }
+            }
+            highest = 0;
+            for(i=0; i<rollNums.length; i++) {
+                rollNumTexts[i].classList.remove("highest");
+                if(rollNums[i] > highest) {
+                    highest = rollNums[i];
+                }
+            }
+            rollNumTexts[rollNums.indexOf(highest)].classList.add("highest");
+            for(i=0; i<rollNumTexts.length; i++) {
+                rollNumTexts[i].textContent = rollNums[i];
+            }
         }
         function updateEditor() {
             if(selected == -1) {
