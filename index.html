@@ -17,59 +17,17 @@
                 <h2>Dice</h2>
                 <div id="diceContainer">
                     <div id="diceContent">
-                        <div class="diceLine">
-                            <h3>Die1</h3>
-                            <div class="diceInfo">
-                                <h3>D6</h3>
-                                <p>[1,2,3,4,5,6]</p>
-                            </div>
-                        </div>
-                        <div class="diceLine">
-                            <h3>Die2</h3>
-                            <div class="diceInfo">
-                                <h3>D6</h3>
-                                <p>[1,2,3,4,5,6]</p>
-                            </div>
-                        </div>
-                        <div class="diceLine">
-                            <h3>Die2</h3>
-                            <div class="diceInfo">
-                                <h3>D6</h3>
-                                <p>[1,2,3,4,5,6]</p>
-                            </div>
-                        </div>
-                        <div class="diceLine">
-                            <h3>Die2</h3>
-                            <div class="diceInfo">
-                                <h3>D6</h3>
-                                <p>[1,2,3,4,5,6]</p>
-                            </div>
-                        </div>
-                        <div class="diceLine">
-                            <h3>Die2</h3>
-                            <div class="diceInfo">
-                                <h3>D6</h3>
-                                <p>[1,2,3,4,5,6]</p>
-                            </div>
-                        </div>
-                        <div class="diceLine">
-                            <h3>Die2</h3>
-                            <div class="diceInfo">
-                                <h3>D6</h3>
-                                <p>[1,2,3,4,5,6]</p>
-                            </div>
-                        </div>
                     </div>
                     <div id="diceButtons">
                         <button>Edit</button>
-                        <button>Add</button>
+                        <button onclick="createDie(false);">Add</button>
                     </div>
                 </div>
             </div>
             <div id="panelChoice">
-                <h2 id="selected">Ranking</h2>
-                <h2>Rolls</h2>
-                <h2>Editor</h2>
+                <h2 onclick="select(0);" id="rankingText">Ranking</h2>
+                <h2 onclick="select(1);" id="rollsText">Rolls</h2>
+                <h2 onclick="select(2);" id="editText">Editor</h2>
             </div>
             <div id="mainPanel">
                 <div id="rankingPanel" class="panel">
@@ -136,9 +94,6 @@
                 </div>
                 <div id="editorPanel" class="panel">
                     <div id="editOptions">
-                        <button>Add New</button>
-                    </div>
-                    <div id="mainEdit">
                         <select>
                             <option>D4 (tetrahedron)</option>
                             <option>D6 (cube)</option>
@@ -147,11 +102,130 @@
                             <option>D20 (icosahedron)</option>
                         </select>
                     </div>
+                    <div id="mainEdit">
+                        
+                    </div>
                 </div>
             </div>
         </div>
     </body>
     <script>
-        
+        //document objects
+        var rankingText = document.getElementById("rankingText");
+        var rollsText = document.getElementById("rollsText");
+        var editText = document.getElementById("editText");
+        var rankingPanel = document.getElementById("rankingPanel");
+        var rollsPanel = document.getElementById("rollsPanel");
+        var editorPanel = document.getElementById("editorPanel");
+        var rankingNumbers = document.getElementById("rankingNumbers");
+        var diceContentText = document.getElementById("diceContent");
+        //other variables
+        var selected = -1;
+        //eventually pull these from localStorage
+        var numDice = 0;
+        var diceNames = [];
+        //dice types table: 0=d4, 1=d6, 2=d8, 3=d12, 4=d20
+        var diceTypes = [];
+        var diceContent = [];
+        var diceElements = [];
+        //init function calls
+        select(0);
+        if(numDice == 0) {
+            createDie(true);
+        }
+
+        function select(num) {
+            rankingText.classList.remove("selected");
+            rollsText.classList.remove("selected");
+            editText.classList.remove("selected");
+            rankingPanel.style.display = "none";
+            rollsPanel.style.display = "none";
+            editorPanel.style.display = "none";
+            switch(num) {
+                case 0:
+                    rankingText.classList.add("selected");
+                    rankingPanel.style.display = "block";
+                    updateRanking();
+                    break;
+                case 1:
+                    rollsText.classList.add("selected");
+                    rollsPanel.style.display = "block";
+                    break;
+                case 2:
+                    editText.classList.add("selected");
+                    editorPanel.style.display = "block";
+                    break;
+            }
+        }
+        function createDie(start) {
+            numDice++;
+            diceNames.push("Die" + numDice.toString());
+            diceTypes.push(1);
+            diceContent.push([1,2,3,4,5,6]);
+            updateDiePanel();
+            if(!start) {
+                selectDie(diceNames.length - 1);
+            }
+        }
+        function updateRanking() {
+
+        }
+        function selectDie(id) {
+            if(selected > -1) {
+                diceElements[selected].classList.remove("selected");
+            }
+            diceElements[id].classList.add("selected");
+            selected = id;
+            select(2);
+        }
+        function updateDiePanel() {
+            for(i=0; i<diceElements.length; i++) {
+                diceElements[i].remove();
+            }
+            diceElements = [];
+            for(i=0; i<diceNames.length; i++) {
+                var newDie = document.createElement("div");
+                diceContentText.appendChild(newDie);
+                newDie.classList.add("diceLine");
+                newDie.setAttribute("onclick", "selectDie(" + i.toString() + ");");
+                diceElements.push(newDie);
+                var newName = document.createElement("h3");
+                newDie.appendChild(newName);
+                newName.textContent = diceNames[i];
+                var newInfo = document.createElement("div");
+                newDie.appendChild(newInfo);
+                newInfo.classList.add("diceInfo");
+                var newType = document.createElement("h3");
+                newInfo.appendChild(newType);
+                switch(diceTypes[i]) {
+                    case 0:
+                        newType.textContent = "D4";
+                        break;
+                    case 1:
+                        newType.textContent = "D6";
+                        break;
+                    case 2:
+                        newType.textContent = "D8";
+                        break;
+                    case 3:
+                        newType.textContent = "D12";
+                        break;
+                    case 4:
+                        newType.textContent = "D20";
+                        break;
+                }
+                var newContent = document.createElement("p");
+                newInfo.appendChild(newContent);
+                newContent.textContent += "[";
+                for(j=0; j<diceContent[i].length; j++) {
+                    if(j < diceContent[i].length - 1) {
+                        newContent.textContent += diceContent[i][j].toString() + ",";
+                    } else {
+                        newContent.textContent += diceContent[i][j].toString();
+                    }
+                }
+                newContent.textContent += "]";
+            }
+        }
     </script>
 </html>
