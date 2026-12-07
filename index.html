@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Non-Transitive Dice Sim</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>NTS</h1>
+            <div id="headerButtonGroup">
+                <button>Reset</button>
+                <button>Settings</button>
+            </div>
+        </header>
+        <div class="container">
+            <div id="diceView">
+                <h2>Dice</h2>
+                <div id="diceContainer">
+                    <div id="diceContent">
+                        <div class="diceLine">
+                            <h3>Die1</h3>
+                            <div class="diceInfo">
+                                <h3>D6</h3>
+                                <p>[1,2,3,4,5,6]</p>
+                            </div>
+                        </div>
+                        <div class="diceLine">
+                            <h3>Die2</h3>
+                            <div class="diceInfo">
+                                <h3>D6</h3>
+                                <p>[1,2,3,4,5,6]</p>
+                            </div>
+                        </div>
+                        <div class="diceLine">
+                            <h3>Die2</h3>
+                            <div class="diceInfo">
+                                <h3>D6</h3>
+                                <p>[1,2,3,4,5,6]</p>
+                            </div>
+                        </div>
+                        <div class="diceLine">
+                            <h3>Die2</h3>
+                            <div class="diceInfo">
+                                <h3>D6</h3>
+                                <p>[1,2,3,4,5,6]</p>
+                            </div>
+                        </div>
+                        <div class="diceLine">
+                            <h3>Die2</h3>
+                            <div class="diceInfo">
+                                <h3>D6</h3>
+                                <p>[1,2,3,4,5,6]</p>
+                            </div>
+                        </div>
+                        <div class="diceLine">
+                            <h3>Die2</h3>
+                            <div class="diceInfo">
+                                <h3>D6</h3>
+                                <p>[1,2,3,4,5,6]</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="diceButtons">
+                        <button>Edit</button>
+                        <button>Add</button>
+                    </div>
+                </div>
+            </div>
+            <div id="panelChoice">
+                <h2 id="selected">Ranking</h2>
+                <h2>Rolls</h2>
+                <h2>Editor</h2>
+            </div>
+            <div id="mainPanel">
+                <div id="rankingPanel" class="panel">
+                    <div id="rankingNumbers">
+                        <div class="rankingSpot">
+                            <h2>1.</h2>
+                            <div class="rankingDetails">
+                                <div class="rankingInfo">
+                                    <h3>Die1</h3>
+                                    <p>[1,2,3,4,5,6]</p>
+                                </div>
+                                <div class="rankingPercentage">
+                                    <h3>83%</h3>
+                                    <p>Win Percentage</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rankingSpot">
+                            <h2>2.</h2>
+                            <div class="rankingDetails">
+                                <div class="rankingInfo">
+                                    <h3>Die2</h3>
+                                    <p>[1,2,3,4,5,6]</p>
+                                </div>
+                                <div class="rankingPercentage">
+                                    <h3>83%</h3>
+                                    <p>Win Percentage</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                <div id="rollsPanel" class="panel">
+                    <div id="rollOptions">
+                        <button>Roll 1 time</button>
+                        <button>Roll 10 times</button>
+                        <button>Roll 100 times</button>
+                        <button>Roll custom</button>
+                        <input type="number" id="rollNum">
+                    </div>
+                    <div id="rollResults">
+                        <div class="rollResult">
+                            <h4 class="square">?</h4>
+                            <p>Die1</p>
+                        </div>
+                        <div class="rollResult">
+                            <h4>?</h4>
+                            <p>Die1</p>
+                        </div>
+                        <div class="rollResult">
+                            <h4>?</h4>
+                            <p>Die1</p>
+                        </div>
+                        <div class="rollResult">
+                            <h4>?</h4>
+                            <p>Die1</p>
+                        </div>
+                        <div class="rollResult">
+                            <h4>?</h4>
+                            <p>Die1</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="editorPanel" class="panel">
+                    <div id="editOptions">
+                        <button>Add New</button>
+                    </div>
+                    <div id="mainEdit">
+                        <select>
+                            <option>D4 (tetrahedron)</option>
+                            <option>D6 (cube)</option>
+                            <option>D8 (octahedron)</option>
+                            <option>D12 (dodecahedron)</option>
+                            <option>D20 (icosahedron)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+    <script>
+        
+    </script>
+</html>

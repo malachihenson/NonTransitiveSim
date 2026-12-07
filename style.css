@@ -1,0 +1,197 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+html {
+    background-color: rgb(0, 0, 11);
+}
+body {
+    color: white;
+    font-family: "JetBrains Mono", monospace;
+    margin: 0;
+}
+header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 50px;
+    padding: 5px 20px;
+    background-color: rgb(0, 5, 18);
+}
+header h1 {
+    color: rgb(176, 110, 17);
+}
+button {
+    background-color: rgb(0, 0, 11);
+    color: white;
+    font-family: "JetBrains Mono", monospace;
+    border-radius: 0;
+    border: 2px solid white;
+    padding: 2px 5px;
+}
+select {
+    background-color: rgb(0, 0, 11);
+    font-family: "JetBrains Mono", monospace;
+    color: white;
+    border: 2px solid white;
+    padding: 2px 5px;
+}
+input[type="number"] {
+    border: none;
+    border-bottom: 2px solid white;
+    color: white;
+    font-family: "JetBrains Mono", monospace;
+    background: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+input[type="number"]:focus {
+    outline: none;
+}
+.container {
+    display: grid;
+    grid-template-rows: 80px 600px;
+    grid-template-columns: 400px auto;
+    width: 95%;
+    margin: 20px auto;
+}
+.diceLine {
+    background-color: rgb(0, 5, 18);
+    padding: 0 20px;
+    padding-top: 10px;
+    margin: 15px auto;
+    border-radius: 5px;
+}
+.diceLine h3 {
+    margin-top: 0px;
+    margin-bottom: 0;
+    font-size: 16px;
+    font-weight: normal;
+}
+.diceInfo {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0;
+}
+.diceInfo h3 {
+    color: rgb(176, 110, 17);
+    font-size: 24px;
+    text-align: left;
+    margin: 0;
+    height: 50%;
+}
+.diceInfo p {
+    text-align: right;
+    font-size: 20px;
+}
+.panel {
+    width: 90%;
+    margin: auto;
+}
+.rankingSpot {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+}
+.rankingSpot h2 {
+    font-size: 32px;
+    margin-right: 30px;
+}
+.rankingDetails {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.rankingPercentage {
+    text-align: right;
+}
+.rollResult {
+    text-align: center;
+}
+.rollResult h4 {
+    font-size: 48px;
+    margin: 20px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 120px;
+    height: 120px;
+    vertical-align: middle;
+    font-weight: bold;
+}
+.rollResult p {
+    margin: 0;
+    font-size: 20px;
+}
+.square {
+    
+}
+.triangle {
+    
+}
+.hexagon {
+
+}
+#rollResults {
+    display: grid;
+    grid-template-columns: auto auto auto auto auto;
+    margin-top: 50px;
+    height: 100%;
+}
+#rollNum {
+    width: 100px;
+}
+#diceView {
+    grid-row: 1 / span 2;
+}
+#diceView h1 {
+    margin-top: 0px;
+    font-weight: normal;
+    margin-left: 10px;
+}
+#diceContainer {
+    border: 2px solid white;
+    height: 90%;
+    padding: 5px 30px;
+}
+#diceContainer button {
+    float: right;
+    margin: 10px 10px;
+}
+#diceContent {
+    height: 90%;
+    overflow: scroll;
+}
+#panelChoice {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    padding: 0px 40px;
+}
+#panelChoice h2 {
+    margin: auto 20px;
+}
+#panelChoice #selected {
+    color: rgb(176, 110, 17);
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+}
+#editOptions {
+    height: 60px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+#rankingPanel {
+    display: block;
+}
+#rollsPanel {
+    display: none;
+}
+#editPanel {
+    display: none;
+}
