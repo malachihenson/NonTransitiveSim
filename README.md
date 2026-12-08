@@ -1,4 +1,5 @@
 ### NonTransitiveSim
+![simulator image](https://imglink.cc/cdn/Z9SKlSYpkU.png)
 A tool design to simulate dice with varying side and face numbers and aid in the process of finding and testing new sets of non-transitive dice.
 Create dice (or import some from popular games), roll them, and rank them.
 No further updates are planned for this tool, but contributions are always welcome!
