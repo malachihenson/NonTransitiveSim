@@ -8,8 +8,7 @@
         <header>
             <h1>NTS</h1>
             <div id="headerButtonGroup">
-                <button>Reset</button>
-                <button>Settings</button>
+                <button onclick="resetSim();">Reset</button>
             </div>
         </header>
         <div class="container">
@@ -20,6 +19,7 @@
                     </div>
                     <div id="diceButtons">
                         <button onclick="createDie(false);">Add</button>
+                        <button onclick="openImport();">Import</button>
                     </div>
                 </div>
             </div>
@@ -31,33 +31,6 @@
             <div id="mainPanel">
                 <div id="rankingPanel" class="panel">
                     <div id="rankingNumbers">
-                        <div class="rankingSpot">
-                            <h2>1.</h2>
-                            <div class="rankingDetails">
-                                <div class="rankingInfo">
-                                    <h3>Die1</h3>
-                                    <p>[1,2,3,4,5,6]</p>
-                                </div>
-                                <div class="rankingPercentage">
-                                    <h3>83%</h3>
-                                    <p>Win Percentage</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="rankingSpot">
-                            <h2>2.</h2>
-                            <div class="rankingDetails">
-                                <div class="rankingInfo">
-                                    <h3>Die2</h3>
-                                    <p>[1,2,3,4,5,6]</p>
-                                </div>
-                                <div class="rankingPercentage">
-                                    <h3>83%</h3>
-                                    <p>Win Percentage</p>
-                                </div>
-                            </div>
-                        </div>
-                        
                     </div>
                 </div>
                 <div id="rollsPanel" class="panel">
@@ -119,19 +92,22 @@
         var currentPanel = 0;
         var highest = 0;
         //eventually pull these from localStorage
-        var numDice = 0;
-        var diceNames = [];
         //dice types table: 0=d4, 1=d6, 2=d8, 3=d12, 4=d20
-        var diceTypes = [];
-        var diceContent = [];
-        var diceElements = [];
         var diceSizes = [4, 6, 8, 12, 20];
         var faceElements = [];
         var faceInputs = [];
         var rollElements = [];
         var rollNumTexts = [];
         var rollNums = [];
+        var resultElements = [];
+        var diceElements = [];
+        var diceTypes = [];
+        var diceContent = [];
+        var diceNames = [];
+        var numDice = 0;
+        
         //init function calls
+        updateDiePanel();
         modalContainer.style.display = "none";
         for(i=0; i<modals.length; i++) {
             modals[i].style.display = "none";
@@ -141,10 +117,10 @@
             updateDiePanel();
             updateEditor();
         });
-        select(0);
         if(numDice == 0) {
             createDie(true);
         }
+        select(0);
 
         function select(num) {
             rankingText.classList.remove("selected");
@@ -188,7 +164,50 @@
             }
         }
         function updateRanking() {
-            calculateRanking();
+            var results = calculateRanking();
+            for(var i=0; i<resultElements.length; i++) {
+                resultElements[i].remove();
+            }
+            resultElements = [];
+            for(var i=0; i<results.length; i++) {
+                const index = results[i].index;
+                var newRanking = document.createElement("div");
+                rankingNumbers.appendChild(newRanking);
+                resultElements.push(newRanking);
+                newRanking.classList.add("rankingSpot");
+                var newPlacement = document.createElement("h2");
+                newRanking.appendChild(newPlacement);
+                newPlacement.textContent = (i+1).toString() + ".";
+                var newDetails = document.createElement("div");
+                newRanking.appendChild(newDetails);
+                newDetails.classList.add("rankingDetails");
+                var newInfo = document.createElement("div");
+                newDetails.appendChild(newInfo);
+                newInfo.classList.add("rankingInfo");
+                var newInfoHeading = document.createElement("h3");
+                newInfo.appendChild(newInfoHeading);
+                newInfoHeading.textContent = diceNames[index];
+                var newInfoBody = document.createElement("p");
+                newInfo.appendChild(newInfoBody);
+                newInfoBody.textContent += "[";
+                for(j=0; j<diceContent[index].length; j++) {
+                    if(j < diceContent[index].length - 1) {
+                        newInfoBody.textContent += diceContent[index][j].toString() + ",";
+                    } else {
+                        newInfoBody.textContent += diceContent[index][j].toString();
+                    }
+                }
+                newInfoBody.textContent += "]";
+                var newPercentage = document.createElement("div");
+                newDetails.appendChild(newPercentage);
+                newPercentage.classList.add("rankingPercentage");
+                var newPercentageText = document.createElement("h3");
+                newPercentage.appendChild(newPercentageText);
+                newPercentage.textContent = (Math.round(results[i].probability * 10000)/100).toString() + "%";
+                var newPercentageSubtext = document.createElement("p");
+                newPercentage.appendChild(newPercentageSubtext);
+                newPercentageSubtext.textContent = "Win Percentage";
+            }
         }
         function updateRoll() {
             for(i=0; i<rollElements.length; i++) {
@@ -287,7 +306,7 @@
                 diceElements[i].remove();
             }
             diceElements = [];
-            for(i=0; i<diceNames.length; i++) {
+            for(i=0; i<diceContent.length; i++) {
                 var newDie = document.createElement("div");
                 diceContentText.appendChild(newDie);
                 newDie.classList.add("diceLine");
@@ -378,6 +397,46 @@
         function changeFace(id) {
             diceContent[selected][id] = parseInt(faceInputs[id].value);
             updateDiePanel();
+        }
+        function resetSim() {
+            window.location.reload();
+        }
+        //holy moly this was hard
+        function calculateRanking() {
+            const values = [...new Set(diceContent.flat())].sort((a, b) => a-b);
+            const m = values.length;
+            const distributions = diceContent.map(die => {
+                const counts = new Map();
+                for(const value of die) {
+                    counts.set(value, (counts.get(value) || 0) + 1);
+                }
+                return values.map(value => (counts.get(value) || 0) / die.length);
+            });
+            const cdfs = distributions.map(dist => {
+                var sum = 0;
+                return dist.map(probability => {
+                    sum += probability;
+                    return sum;
+                });
+            });
+            const results = diceContent.map((die, i) => {
+                var winProbability = 0;
+                for(var k=0; k<m; k++) {
+                    var probability = distributions[i][k];
+                    if(probability === 0) continue;
+                    for(var j=0; j<diceContent.length; j++) {
+                        if(j !== i) {
+                            probability *= cdfs[j][k];
+                        }
+                    }
+                    winProbability += probability
+                }
+                return {
+                    index: i,
+                    probability: winProbability
+                };
+            });
+            return results.sort((a,b) => b.probability - a.probability);
         }
     </script>
 </html>
